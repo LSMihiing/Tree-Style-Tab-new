@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, memo, useCallback, useMemo } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
+import { Dropdown } from 'antd';
 import { 
     FolderOutlined, 
     StarFilled, 
@@ -18,6 +19,19 @@ import {
 import HighlightLabel from './HighlightLabel';
 import { DragItemTypes } from '../util/DragDropConstants';
 import { t } from '../util/i18n';
+
+let globalShiftPressed = false;
+if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Shift') globalShiftPressed = true;
+    });
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'Shift') globalShiftPressed = false;
+    });
+    window.addEventListener('blur', () => {
+        globalShiftPressed = false;
+    });
+}
 
 /**
  * Collapse indicator badge - shows children count when collapsed
@@ -291,6 +305,8 @@ export const DraggableTabItem = memo(({
     onCloseTab,
     onMarkTab,
     tabMarks,
+    onTabDragOut,
+    onNewGroup,
     children,
 }) => {
     const selfRef = useRef(null);
@@ -314,7 +330,12 @@ export const DraggableTabItem = memo(({
             isDragging: monitor.isDragging(),
         }),
         canDrag: () => canDragItem,
-    }), [tab.id, node, tab.title, canDragItem, childrenCount]);
+        end: (item, monitor) => {
+            if (!monitor.didDrop()) {
+                onTabDragOut?.(item.tabId, globalShiftPressed);
+            }
+        },
+    }), [tab.id, node, tab.title, canDragItem, childrenCount, onTabDragOut]);
 
     // Hide default drag preview - we use custom DragPreviewLayer
     useEffect(() => {
@@ -326,8 +347,8 @@ export const DraggableTabItem = memo(({
         accept: DragItemTypes.TAB,
         drop: (item, monitor) => {
             if (!monitor.didDrop() && item.tabId !== tab.id) {
-                // Pass target tab object, IDs, and drop position (use ref for latest value)
-                onTabDrop?.(item.tabId, tab.id, tab, dropPositionRef.current);
+                // Pass target tab object, IDs, drop position, and shift state
+                onTabDrop?.(item.tabId, tab.id, tab, dropPositionRef.current, globalShiftPressed);
             }
         },
         hover: (item, monitor) => {
@@ -467,48 +488,82 @@ export const DraggableTabItem = memo(({
         return getAllChildrenCount(node);
     }, [isCollapsed, hasChildren, node]);
 
+    const isUngrouped = tab.groupId === undefined || tab.groupId === -1;
+    
+    const contextMenuItems = useMemo(() => {
+        if (!isUngrouped || !onNewGroup || tab.isBookmark || tab.isGoogleSearch) return null;
+        return [
+            {
+                key: 'new-group',
+                label: t('newGroup') || '新建组',
+            }
+        ];
+    }, [isUngrouped, onNewGroup, tab.isBookmark, tab.isGoogleSearch]);
+
+    const handleContextMenuClick = useCallback(({ key, domEvent }) => {
+        domEvent.stopPropagation();
+        if (key === 'new-group') {
+            onNewGroup(tab.id);
+        }
+    }, [onNewGroup, tab.id]);
+
+    let content = (
+        <div 
+            className={containerClass} 
+            style={containerStyle}
+            ref={(el) => {
+                selfRef.current = el;
+                attachRef(el);
+            }}
+            onClick={handleContainerClick}
+            onDoubleClick={handleDoubleClick}
+        >
+            <div className="icon-container">
+                <TabItemIcon tab={tab} />
+                {isCollapsed && <CollapsedBadge count={collapsedChildrenCount} />}
+                {tabMarks?.get(tab.id) && <FaviconBadge markKey={tabMarks.get(tab.id)} />}
+            </div>
+
+            <TabItemControl
+                show={!tab.isBookmark && panelMode !== 'sidepanel' && panelMode !== 'readonly' && panelMode !== 'wsPreview'}
+                onClosedButtonClick={handleCloseClick}
+            />
+
+            <div className="content-container">
+                <TabItemTitle tab={tab} keyword={keyword} />
+                <TabItemUrl tab={tab} keyword={keyword} />
+            </div>
+
+            {showHoverActions && !tab.isBookmark && onMarkTab && (
+                <SidepanelMarkBtn
+                    tabId={tab.id}
+                    markKey={tabMarks?.get(tab.id)}
+                    onMarkTab={onMarkTab}
+                />
+            )}
+            {showHoverActions && !tab.isBookmark && onCloseTab && (
+                <SidepanelCloseBtn
+                    tabId={tab.id}
+                    onCloseTab={onCloseTab}
+                />
+            )}
+        </div>
+    );
+
+    if (contextMenuItems) {
+        content = (
+            <Dropdown
+                menu={{ items: contextMenuItems, onClick: handleContextMenuClick }}
+                trigger={['contextMenu']}
+            >
+                {content}
+            </Dropdown>
+        );
+    }
+
     return (
         <div className="fake-li" ref={preview}>
-            <div 
-                className={containerClass} 
-                style={containerStyle}
-                ref={(el) => {
-                    selfRef.current = el;
-                    attachRef(el);
-                }}
-                onClick={handleContainerClick}
-                onDoubleClick={handleDoubleClick}
-            >
-                <div className="icon-container">
-                    <TabItemIcon tab={tab} />
-                    {isCollapsed && <CollapsedBadge count={collapsedChildrenCount} />}
-                    {tabMarks?.get(tab.id) && <FaviconBadge markKey={tabMarks.get(tab.id)} />}
-                </div>
-
-                <TabItemControl
-                    show={!tab.isBookmark && panelMode !== 'sidepanel' && panelMode !== 'readonly' && panelMode !== 'wsPreview'}
-                    onClosedButtonClick={handleCloseClick}
-                />
-
-                <div className="content-container">
-                    <TabItemTitle tab={tab} keyword={keyword} />
-                    <TabItemUrl tab={tab} keyword={keyword} />
-                </div>
-
-                {showHoverActions && !tab.isBookmark && onMarkTab && (
-                    <SidepanelMarkBtn
-                        tabId={tab.id}
-                        markKey={tabMarks?.get(tab.id)}
-                        onMarkTab={onMarkTab}
-                    />
-                )}
-                {showHoverActions && !tab.isBookmark && onCloseTab && (
-                    <SidepanelCloseBtn
-                        tabId={tab.id}
-                        onCloseTab={onCloseTab}
-                    />
-                )}
-            </div>
+            {content}
 
             {children && (
                 <div className="fake-ul treeParent">

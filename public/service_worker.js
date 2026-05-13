@@ -363,10 +363,19 @@ chrome.commands.onCommand.addListener(async (command) => {
 
 chrome.tabs.onCreated.addListener((tab) => {
     if (!isNewTabUrl(tab.url) && tab.openerTabId !== undefined) {
-        chrome.storage.session.get(['tabParentMap'], (ret) => {
-            let tabParentMap = ret.tabParentMap || {};
-            tabParentMap[tab.id] = tab.openerTabId;
-            chrome.storage.session.set({ tabParentMap });
+        chrome.tabs.get(tab.openerTabId, (openerTab) => {
+            if (chrome.runtime.lastError) {
+                // Ignore errors if opener tab is already closed
+            }
+            // Req 2: Do not establish subordination if opener is a newtab page
+            if (openerTab && isNewTabUrl(openerTab.url)) {
+                return;
+            }
+            chrome.storage.session.get(['tabParentMap'], (ret) => {
+                let tabParentMap = ret.tabParentMap || {};
+                tabParentMap[tab.id] = tab.openerTabId;
+                chrome.storage.session.set({ tabParentMap });
+            });
         });
     }
 });

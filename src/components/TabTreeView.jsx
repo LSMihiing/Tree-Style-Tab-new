@@ -21,6 +21,8 @@ const TreeNodeRenderer = memo(({
     onCloseTab,
     onMarkTab,
     tabMarks,
+    onTabDragOut,
+    onNewGroup,
 }) => {
     const isCollapsed = node.isGroupNode()
         ? collapsedTabs?.has(node.tab.id)
@@ -49,9 +51,11 @@ const TreeNodeRenderer = memo(({
                 onCloseTab={onCloseTab}
                 onMarkTab={onMarkTab}
                 tabMarks={tabMarks}
+                onTabDragOut={onTabDragOut}
+                onNewGroup={onNewGroup}
             />
         ));
-    }, [keyword, selectedTabId, onContainerClick, onClosedButtonClick, onTabDrop, onTabItemSelected, collapsedTabs, onToggleCollapse, onGroupUpdate, onGroupEditingChange, panelMode, onCloseTab, onMarkTab, tabMarks]);
+    }, [keyword, selectedTabId, onContainerClick, onClosedButtonClick, onTabDrop, onTabItemSelected, collapsedTabs, onToggleCollapse, onGroupUpdate, onGroupEditingChange, panelMode, onCloseTab, onMarkTab, tabMarks, onTabDragOut, onNewGroup]);
 
     // Group container node
     if (node.isGroupNode()) {
@@ -104,6 +108,8 @@ const TreeNodeRenderer = memo(({
             onCloseTab={onCloseTab}
             onMarkTab={onMarkTab}
             tabMarks={tabMarks}
+            onTabDragOut={onTabDragOut}
+            onNewGroup={onNewGroup}
         >
             {!isCollapsed && renderChildren(node)}
         </DraggableTabItem>
@@ -131,6 +137,8 @@ function TabTreeView({
     onCloseTab,
     onMarkTab,
     tabMarks,
+    onTabDragOut,
+    onNewGroup,
 }) {
     if (!rootNode?.children?.length) {
         return <div className="tabTreeView" />;
@@ -156,6 +164,8 @@ function TabTreeView({
                     onCloseTab={onCloseTab}
                     onMarkTab={onMarkTab}
                     tabMarks={tabMarks}
+                    onTabDragOut={onTabDragOut}
+                    onNewGroup={onNewGroup}
                 />
             ))}
         </div>

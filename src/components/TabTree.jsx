@@ -497,12 +497,24 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
 
             const targetSubtreeMaxIndex = getMaxIndexInSubtree(targetNode);
 
+            const tabParentMap = await initializer.getTabParentMap();
+            const draggedParentId = tabParentMap[draggedTabId] || null;
+            const targetParentId = tabParentMap[targetTabId] || null;
+
+            const targetGroupId = targetNode.tab.groupId;
+            const draggedGroupId = draggedNode.tab.groupId;
+            const NO_GROUP = -1;
+            const targetInGroup = targetGroupId !== undefined && targetGroupId !== NO_GROUP;
+            const draggedInGroup = draggedGroupId !== undefined && draggedGroupId !== NO_GROUP;
+
             // Update parent relationship
             if (dropPosition === 'inside') {
-                await initializer.updateTabParent(draggedTabId, targetTabId);
+                if (!targetInGroup && !draggedInGroup && draggedParentId === targetParentId) {
+                    // Req 1: Two ungrouped peer tabs forming a group should not change hierarchical relationship
+                } else {
+                    await initializer.updateTabParent(draggedTabId, targetTabId);
+                }
             } else {
-                const tabParentMap = await initializer.getTabParentMap();
-                const targetParentId = tabParentMap[targetTabId] || null;
                 await initializer.updateTabParent(draggedTabId, targetParentId);
             }
 
@@ -539,29 +551,22 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
                 }
             }
 
-            // Cross-group handling: sync tab group membership + auto-group on 'inside' drop
-            const targetGroupId = targetNode.tab.groupId;
-            const draggedGroupId = draggedNode.tab.groupId;
-            const NO_GROUP = -1;
-            const targetInGroup = targetGroupId !== undefined && targetGroupId !== NO_GROUP;
-            const draggedInGroup = draggedGroupId !== undefined && draggedGroupId !== NO_GROUP;
+            const subtreeTabIds = getSubtreeTabIds(draggedNode);
 
-            if (targetGroupId !== draggedGroupId) {
-                const subtreeTabIds = getSubtreeTabIds(draggedNode);
-                if (targetInGroup) {
-                    // Target is in a group → add dragged tabs to that group
-                    await chrome.tabs.group({ tabIds: subtreeTabIds, groupId: targetGroupId });
-                } else if (draggedInGroup && dropPosition === 'inside') {
+            if (targetInGroup) {
+                // Target is in a group → ensure dragged tabs are in the same group
+                await chrome.tabs.group({ tabIds: subtreeTabIds, groupId: targetGroupId });
+            } else if (draggedInGroup) {
+                if (dropPosition === 'inside') {
                     // Dragged is in a group, target is not, dropping inside → ungroup then create new group
                     await chrome.tabs.ungroup(subtreeTabIds);
                     await chrome.tabs.group({ tabIds: [targetTabId, ...subtreeTabIds] });
-                } else if (draggedInGroup) {
+                } else {
                     // Dragged is in a group, target is not, dropping before/after → just ungroup
                     await chrome.tabs.ungroup(subtreeTabIds);
                 }
             } else if (!targetInGroup && !draggedInGroup && dropPosition === 'inside') {
                 // Both ungrouped + dropping inside → auto-create a new group
-                const subtreeTabIds = getSubtreeTabIds(draggedNode);
                 await chrome.tabs.group({ tabIds: [targetTabId, ...subtreeTabIds] });
             }
 
@@ -570,6 +575,50 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
             console.error('Failed to update tab parent:', error);
         }
     }, [initializer, refreshRootNode, keyword, rootNode, chrome.tabs]);
+
+    // Handle drag out
+    const onTabDragOut = useCallback(async (draggedTabId, shiftPressed) => {
+        try {
+            const draggedNode = findNodeByTabId(rootNode, draggedTabId);
+            if (!draggedNode) return;
+
+            let tabIdsToMove = [draggedTabId];
+            if (shiftPressed) {
+                tabIdsToMove = getSubtreeTabIds(draggedNode);
+            }
+
+            const tabParentMap = await initializer.getTabParentMap();
+            const draggedParentId = tabParentMap[draggedTabId] || null;
+
+            // If shift is NOT pressed, descendants need to be reparented to the draggedNode's parent
+            if (!shiftPressed && draggedNode.children && draggedNode.children.length > 0) {
+                for (const child of draggedNode.children) {
+                    if (child.tab) {
+                        await initializer.updateTabParent(child.tab.id, draggedParentId);
+                    }
+                }
+            }
+
+            // Become independent in current window
+            await initializer.updateTabParent(draggedTabId, null);
+            await chrome.tabs.ungroup(tabIdsToMove);
+            await chrome.tabs.move(tabIdsToMove, { index: -1 });
+            
+            refreshRootNode(keyword);
+        } catch (error) {
+            console.error('Failed to handle tab drag out:', error);
+        }
+    }, [rootNode, initializer, refreshRootNode, keyword, chrome.tabs]);
+
+    // Handle new group creation
+    const onNewGroup = useCallback(async (tabId) => {
+        try {
+            await chrome.tabs.group({ tabIds: [tabId] });
+            refreshRootNode(keyword);
+        } catch (error) {
+            console.error('Failed to create new group:', error);
+        }
+    }, [chrome.tabs, refreshRootNode, keyword]);
 
     // Keyboard navigation
     const { focusSearchField } = useKeyboardNavigation({
@@ -692,6 +741,8 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
                     onCloseTab={onCloseTab}
                     onMarkTab={onMarkTab}
                     tabMarks={tabMarks}
+                    onTabDragOut={onTabDragOut}
+                    onNewGroup={onNewGroup}
                 />
 
                 {showBookmarks && (
