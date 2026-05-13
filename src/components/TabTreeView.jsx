@@ -23,6 +23,7 @@ const TreeNodeRenderer = memo(({
     tabMarks,
     onTabDragOut,
     onNewGroup,
+    onUngroup,
 }) => {
     const isCollapsed = node.isGroupNode()
         ? collapsedTabs?.has(node.tab.id)
@@ -53,9 +54,10 @@ const TreeNodeRenderer = memo(({
                 tabMarks={tabMarks}
                 onTabDragOut={onTabDragOut}
                 onNewGroup={onNewGroup}
+                onUngroup={onUngroup}
             />
         ));
-    }, [keyword, selectedTabId, onContainerClick, onClosedButtonClick, onTabDrop, onTabItemSelected, collapsedTabs, onToggleCollapse, onGroupUpdate, onGroupEditingChange, panelMode, onCloseTab, onMarkTab, tabMarks, onTabDragOut, onNewGroup]);
+    }, [keyword, selectedTabId, onContainerClick, onClosedButtonClick, onTabDrop, onTabItemSelected, collapsedTabs, onToggleCollapse, onGroupUpdate, onGroupEditingChange, panelMode, onCloseTab, onMarkTab, tabMarks, onTabDragOut, onNewGroup, onUngroup]);
 
     // Group container node
     if (node.isGroupNode()) {
@@ -67,6 +69,7 @@ const TreeNodeRenderer = memo(({
                 onToggleCollapse={onToggleCollapse}
                 onGroupUpdate={onGroupUpdate}
                 onGroupEditingChange={onGroupEditingChange}
+                onUngroup={onUngroup}
             >
                 {!isCollapsed && renderChildren(node)}
             </GroupContainerItem>
@@ -110,6 +113,7 @@ const TreeNodeRenderer = memo(({
             tabMarks={tabMarks}
             onTabDragOut={onTabDragOut}
             onNewGroup={onNewGroup}
+            onUngroup={onUngroup}
         >
             {!isCollapsed && renderChildren(node)}
         </DraggableTabItem>
@@ -139,6 +143,7 @@ function TabTreeView({
     tabMarks,
     onTabDragOut,
     onNewGroup,
+    onUngroup,
 }) {
     if (!rootNode?.children?.length) {
         return <div className="tabTreeView" />;
@@ -166,6 +171,7 @@ function TabTreeView({
                     tabMarks={tabMarks}
                     onTabDragOut={onTabDragOut}
                     onNewGroup={onNewGroup}
+                    onUngroup={onUngroup}
                 />
             ))}
         </div>

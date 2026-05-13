@@ -620,6 +620,22 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
         }
     }, [chrome.tabs, refreshRootNode, keyword]);
 
+    // Handle ungrouping
+    const onUngroup = useCallback(async (groupId) => {
+        try {
+            if (groupId !== undefined && groupId !== -1) {
+                const tabs = await chrome.tabs.query({ groupId });
+                const tabIds = tabs.map(t => t.id);
+                if (tabIds.length > 0) {
+                    await chrome.tabs.ungroup(tabIds);
+                    refreshRootNode(keyword);
+                }
+            }
+        } catch (error) {
+            console.error('Failed to ungroup:', error);
+        }
+    }, [chrome.tabs, refreshRootNode, keyword]);
+
     // Keyboard navigation
     const { focusSearchField } = useKeyboardNavigation({
         tabSequenceHelper,
@@ -743,6 +759,7 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
                     tabMarks={tabMarks}
                     onTabDragOut={onTabDragOut}
                     onNewGroup={onNewGroup}
+                    onUngroup={onUngroup}
                 />
 
                 {showBookmarks && (

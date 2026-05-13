@@ -307,6 +307,7 @@ export const DraggableTabItem = memo(({
     tabMarks,
     onTabDragOut,
     onNewGroup,
+    onUngroup,
     children,
 }) => {
     const selfRef = useRef(null);
@@ -469,6 +470,14 @@ export const DraggableTabItem = memo(({
         onContainerClick?.(tab);
     }, [onContainerClick, tab]);
 
+    const handleAuxClick = useCallback((e) => {
+        if (e.button === 1) { // Middle click
+            e.stopPropagation();
+            e.preventDefault();
+            onCloseTab?.(tab.id);
+        }
+    }, [onCloseTab, tab.id]);
+
     // Double click to toggle collapse
     const handleDoubleClick = useCallback((e) => {
         e.preventDefault();
@@ -516,6 +525,7 @@ export const DraggableTabItem = memo(({
                 attachRef(el);
             }}
             onClick={handleContainerClick}
+            onAuxClick={handleAuxClick}
             onDoubleClick={handleDoubleClick}
         >
             <div className="icon-container">
@@ -676,6 +686,7 @@ export const GroupContainerItem = memo(({
     onToggleCollapse,
     onGroupUpdate,
     onGroupEditingChange,
+    onUngroup,
     children,
 }) => {
     const [editing, setEditing] = useState(false);
@@ -805,8 +816,24 @@ export const GroupContainerItem = memo(({
         borderLeftColor: activeColor,
     }), [activeColor]);
 
-    return (
-        <div className="fake-li group-container-li">
+    const contextMenuItems = useMemo(() => {
+        if (!onUngroup) return null;
+        return [
+            {
+                key: 'ungroup',
+                label: t('ungroup') || '取消组合',
+            }
+        ];
+    }, [onUngroup]);
+
+    const handleContextMenuClick = useCallback(({ key, domEvent }) => {
+        domEvent.stopPropagation();
+        if (key === 'ungroup') {
+            onUngroup(groupInfo.id);
+        }
+    }, [onUngroup, groupInfo.id]);
+
+    let content = (
             <div
                 className={`group-container${isCollapsed ? ' collapsed' : ''}${editing ? ' editing' : ''}`}
                 style={groupStyle}
@@ -864,6 +891,22 @@ export const GroupContainerItem = memo(({
                     </>
                 )}
             </div>
+    );
+
+    if (contextMenuItems) {
+        content = (
+            <Dropdown
+                menu={{ items: contextMenuItems, onClick: handleContextMenuClick }}
+                trigger={['contextMenu']}
+            >
+                {content}
+            </Dropdown>
+        );
+    }
+
+    return (
+        <div className="fake-li group-container-li">
+            {content}
             {!isCollapsed && children && (
                 <div className="group-children" style={childrenStyle}>
                     {children}
