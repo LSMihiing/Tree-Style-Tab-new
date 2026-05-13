@@ -539,7 +539,7 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
                 }
             }
 
-            // Cross-group handling: sync tab group membership
+            // Cross-group handling: sync tab group membership + auto-group on 'inside' drop
             const targetGroupId = targetNode.tab.groupId;
             const draggedGroupId = draggedNode.tab.groupId;
             const NO_GROUP = -1;
@@ -549,10 +549,20 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
             if (targetGroupId !== draggedGroupId) {
                 const subtreeTabIds = getSubtreeTabIds(draggedNode);
                 if (targetInGroup) {
+                    // Target is in a group → add dragged tabs to that group
                     await chrome.tabs.group({ tabIds: subtreeTabIds, groupId: targetGroupId });
+                } else if (draggedInGroup && dropPosition === 'inside') {
+                    // Dragged is in a group, target is not, dropping inside → ungroup then create new group
+                    await chrome.tabs.ungroup(subtreeTabIds);
+                    await chrome.tabs.group({ tabIds: [targetTabId, ...subtreeTabIds] });
                 } else if (draggedInGroup) {
+                    // Dragged is in a group, target is not, dropping before/after → just ungroup
                     await chrome.tabs.ungroup(subtreeTabIds);
                 }
+            } else if (!targetInGroup && !draggedInGroup && dropPosition === 'inside') {
+                // Both ungrouped + dropping inside → auto-create a new group
+                const subtreeTabIds = getSubtreeTabIds(draggedNode);
+                await chrome.tabs.group({ tabIds: [targetTabId, ...subtreeTabIds] });
             }
 
             refreshRootNode(keyword);
