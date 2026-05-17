@@ -13,8 +13,7 @@ import {
     PushpinOutlined,
     WarningOutlined,
     QuestionOutlined,
-    StopOutlined,
-    EditOutlined
+    StopOutlined
 } from '@ant-design/icons';
 import HighlightLabel from './HighlightLabel';
 import { DragItemTypes } from '../util/DragDropConstants';
@@ -251,80 +250,6 @@ const SidepanelMarkBtn = memo(({ tabId, markKey, onMarkTab }) => {
 SidepanelMarkBtn.displayName = 'SidepanelMarkBtn';
 
 /**
- * Note button for sidepanel hover - click to show inline input for tab annotation
- */
-const SidepanelNoteBtn = memo(({ tabId, noteText, onUpdateNote }) => {
-    const [open, setOpen] = useState(false);
-    const [draft, setDraft] = useState(noteText || '');
-    const inputRef = useRef(null);
-    const popupRef = useRef(null);
-    const btnRef = useRef(null);
-
-    const handleToggle = useCallback((e) => {
-        e.stopPropagation();
-        setOpen(prev => {
-            if (!prev) setDraft(noteText || '');
-            return !prev;
-        });
-    }, [noteText]);
-
-    const handleConfirm = useCallback(() => {
-        onUpdateNote(tabId, draft.trim() || null);
-        setOpen(false);
-    }, [onUpdateNote, tabId, draft]);
-
-    const handleKeyDown = useCallback((e) => {
-        if (e.key === 'Enter') {
-            handleConfirm();
-        } else if (e.key === 'Escape') {
-            setOpen(false);
-        }
-    }, [handleConfirm]);
-
-    useEffect(() => {
-        if (open && inputRef.current) {
-            inputRef.current.focus();
-            inputRef.current.select();
-        }
-    }, [open]);
-
-    // Close on outside click
-    useEffect(() => {
-        if (!open) return;
-        const handleClickOutside = (e) => {
-            if (popupRef.current && !popupRef.current.contains(e.target) &&
-                btnRef.current && !btnRef.current.contains(e.target)) {
-                handleConfirm();
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [open, handleConfirm]);
-
-    return (
-        <>
-            <span ref={btnRef} className={`sp-action-btn sp-note-btn${noteText ? ' has-note' : ''}`} onClick={handleToggle}>
-                <EditOutlined />
-            </span>
-            {open && (
-                <div ref={popupRef} className="note-popup" onClick={e => e.stopPropagation()}>
-                    <input
-                        ref={inputRef}
-                        className="note-input"
-                        value={draft}
-                        onChange={e => setDraft(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Note..."
-                        maxLength={30}
-                    />
-                </div>
-            )}
-        </>
-    );
-});
-SidepanelNoteBtn.displayName = 'SidepanelNoteBtn';
-
-/**
  * Vertical line for tree structure
  */
 const TreeParentSideLine = memo(({ height }) => {
@@ -382,8 +307,6 @@ export const DraggableTabItem = memo(({
     onTabDragOut,
     onNewGroup,
     onUngroup,
-    onUpdateNote,
-    tabNotes,
     children,
 }) => {
     const selfRef = useRef(null);
@@ -617,19 +540,9 @@ export const DraggableTabItem = memo(({
 
             <div className="content-container">
                 <TabItemTitle tab={tab} keyword={keyword} />
-                {tabNotes?.get(tab.id) && (
-                    <span className="tab-note-text">{tabNotes.get(tab.id)}</span>
-                )}
                 <TabItemUrl tab={tab} keyword={keyword} />
             </div>
 
-            {showHoverActions && !tab.isBookmark && onUpdateNote && (
-                <SidepanelNoteBtn
-                    tabId={tab.id}
-                    noteText={tabNotes?.get(tab.id)}
-                    onUpdateNote={onUpdateNote}
-                />
-            )}
             {showHoverActions && !tab.isBookmark && onMarkTab && (
                 <SidepanelMarkBtn
                     tabId={tab.id}
