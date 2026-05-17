@@ -362,6 +362,9 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
     // Tab marks state - stores Map of tabId -> emoji
     const [tabMarks, setTabMarks] = useState(new Map());
 
+    // Tab notes state - stores Map of tabId -> note text
+    const [tabNotes, setTabNotes] = useState(new Map());
+
     // Sync collapsedTabs from Chrome's group collapsed state
     // Merge group states into existing set, preserving non-group subtree collapse
     useEffect(() => {
@@ -438,6 +441,19 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
             const next = new Map(prev);
             if (emoji) {
                 next.set(tabId, emoji);
+            } else {
+                next.delete(tabId);
+            }
+            return next;
+        });
+    }, []);
+
+    // Handle note a tab with text
+    const onUpdateNote = useCallback((tabId, note) => {
+        setTabNotes(prev => {
+            const next = new Map(prev);
+            if (note) {
+                next.set(tabId, note);
             } else {
                 next.delete(tabId);
             }
@@ -694,7 +710,7 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
     const showSearchTip = rootNode.children.length === 0 && bookmarkRootNode.children.length === 0;
 
     // ---- Workspace (sidepanel only) ----
-    const ws = useWorkspace(chrome, tabMarks, setTabMarks);
+    const ws = useWorkspace(chrome, tabMarks, setTabMarks, tabNotes, setTabNotes);
 
     const isSidepanel = panelMode === 'sidepanel';
 
@@ -757,6 +773,8 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
                     onCloseTab={onCloseTab}
                     onMarkTab={onMarkTab}
                     tabMarks={tabMarks}
+                    onUpdateNote={onUpdateNote}
+                    tabNotes={tabNotes}
                     onTabDragOut={onTabDragOut}
                     onNewGroup={onNewGroup}
                     onUngroup={onUngroup}
