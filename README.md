@@ -74,9 +74,13 @@ Full support for native Chrome/Edge tab groups. Color-coded containers with 9 co
 
 Rearrange tabs by dragging them anywhere in the tree. Move tabs between groups, reorder siblings, or nest as children. A live position indicator shows exactly where the tab will land. Dragging a tab moves its entire subtree.
 
-#### 🏷️ Tab Marks (Side Panel)
+#### 🏷️ Tab Marks & Notes (Side Panel)
 
 In side panel mode, hover a tab to reveal quick-action buttons. Mark tabs with icons (✓ Done, 📌 Pin, ✗ Reject, ⚠ WIP, ? Question) — the mark shows as a colored badge on the favicon for easy visual scanning. Marks are preserved when saving workspaces.
+
+**Tab Notes** — attach free-text notes to any tab for context or reminders. Notes are saved with workspaces.
+
+**Middle-click** a tab to close it instantly. **Right-click** on a tab group container to ungroup all tabs in one click.
 
 <p align="center">
   <img src="docs/images/drag-drop.png" alt="Drag & Drop" width="41%" />

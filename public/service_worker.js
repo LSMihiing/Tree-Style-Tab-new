@@ -1,5 +1,3 @@
-/*global chrome*/
-
 const NEW_TAB_URLS = ['chrome://newtab/', 'edge://newtab/'];
 const MAX_FREE_WORKSPACES = 3;
 
@@ -217,7 +215,7 @@ async function openWorkspace(workspaceId) {
     let count = 0;
     for (let i = 0; i < entries.length; i++) {
         const entry = entries[i];
-        if (entry.parentIndex == null) continue;
+        if (entry.parentIndex === null) continue;
         const childTab = createdTabs[i];
         const parentTab = createdTabs[entry.parentIndex];
         if (childTab && parentTab) {
@@ -372,7 +370,7 @@ chrome.tabs.onCreated.addListener((tab) => {
                 return;
             }
             chrome.storage.session.get(['tabParentMap'], (ret) => {
-                let tabParentMap = ret.tabParentMap || {};
+                const tabParentMap = ret.tabParentMap || {};
                 tabParentMap[tab.id] = tab.openerTabId;
                 chrome.storage.session.set({ tabParentMap });
             });
@@ -384,7 +382,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     if (changeInfo.url) {
         if (isNewTabUrl(tab.url)) {
             chrome.storage.session.get(['tabParentMap'], (ret) => {
-                let tabParentMap = ret.tabParentMap || {};
+                const tabParentMap = ret.tabParentMap || {};
                 delete tabParentMap[tab.id];
                 chrome.storage.session.set({ tabParentMap });
             });
@@ -394,7 +392,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => {
     chrome.storage.session.get(['tabParentMap'], (ret) => {
-        let tabParentMap = ret.tabParentMap || {};
+        const tabParentMap = ret.tabParentMap || {};
         delete tabParentMap[tabId];
         chrome.storage.session.set({ tabParentMap });
     });
