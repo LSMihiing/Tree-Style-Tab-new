@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
-import { DraggableTabItem, SearchItem, GroupContainerItem } from './DraggableTabItem';
+import { DraggableTabItem, SearchItem } from './DraggableTabItem';
+import GroupContainerItem from './GroupContainerItem';
 
 /**
  * Renders tree nodes recursively
