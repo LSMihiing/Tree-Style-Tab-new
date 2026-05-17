@@ -329,14 +329,14 @@ export const DraggableTabItem = memo(({
     // Drag source configuration - entire row is draggable
     const [{ isDragging }, drag, preview] = useDrag(() => ({
         type: DragItemTypes.TAB,
-        item: () => ({ tabId: tab.id, node, title: titleRef.current, childrenCount }),
+        item: () => ({ tabId: tab.id, node, title: titleRef.current, childrenCount, shiftPressed: globalShiftPressed }),
         collect: (monitor) => ({
             isDragging: monitor.isDragging(),
         }),
         canDrag: () => canDragItem,
         end: (item, monitor) => {
             if (!monitor.didDrop()) {
-                onTabDragOut?.(item.tabId, globalShiftPressed);
+                onTabDragOut?.(item.tabId, item.shiftPressed);
             }
         },
     }), [tab.id, node, canDragItem, childrenCount, onTabDragOut]);
@@ -351,8 +351,8 @@ export const DraggableTabItem = memo(({
         accept: DragItemTypes.TAB,
         drop: (item, monitor) => {
             if (!monitor.didDrop() && item.tabId !== tab.id) {
-                // Pass target tab object, IDs, drop position, and shift state
-                onTabDrop?.(item.tabId, tab.id, tab, dropPositionRef.current, globalShiftPressed);
+                // Pass target tab object, IDs, drop position, and shift state (captured at drag start)
+                onTabDrop?.(item.tabId, tab.id, tab, dropPositionRef.current, item.shiftPressed);
             }
         },
         hover: (item, monitor) => {
