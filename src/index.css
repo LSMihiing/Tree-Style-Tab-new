@@ -845,6 +845,14 @@ body[data-mode="sidepanel"] .tabTreeViewContainer {
   right: 32px;
 }
 
+.sp-note-btn {
+  right: 60px;
+}
+
+.sp-note-btn.has-note {
+  color: var(--selected-bg);
+}
+
 .fake-li .container:hover .sp-action-btn {
   opacity: 1;
 }
@@ -856,6 +864,49 @@ body[data-mode="sidepanel"] .tabTreeViewContainer {
 
 .sp-close-btn:hover {
   color: #d93025;
+}
+
+/* Tab note text - displayed inline after title */
+.tab-note-text {
+  display: inline;
+  font-size: 11px;
+  color: var(--selected-bg);
+  margin-left: 6px;
+  font-style: italic;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  vertical-align: baseline;
+}
+
+/* Note popup - positioned relative to .container */
+.note-popup {
+  position: absolute;
+  top: 100%;
+  right: 4px;
+  padding: 6px;
+  background-color: var(--control-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+}
+
+.note-input {
+  width: 160px;
+  padding: 4px 8px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font-size: 12px;
+  outline: none;
+}
+
+.note-input:focus {
+  border-color: var(--selected-bg);
 }
 
 /* Right color bar for marked tabs */
