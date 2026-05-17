@@ -231,9 +231,13 @@ const useTabActions = ({
         }
     }, [rootNode, initializer, refreshRootNode, keyword, chrome.tabs]);
 
-    const onNewGroup = useCallback(async (tabId) => {
+    const onNewGroup = useCallback(async (tabId, node) => {
         try {
-            await chrome.tabs.group({ tabIds: [tabId] });
+            let tabIds = [tabId];
+            if (node) {
+                tabIds = getSubtreeTabIds(node);
+            }
+            await chrome.tabs.group({ tabIds });
             refreshRootNode(keyword);
         } catch (error) {
             console.error('Failed to create new group:', error);

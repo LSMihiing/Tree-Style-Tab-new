@@ -511,9 +511,9 @@ export const DraggableTabItem = memo(({
     const handleContextMenuClick = useCallback(({ key, domEvent }) => {
         domEvent.stopPropagation();
         if (key === 'new-group') {
-            onNewGroup(tab.id);
+            onNewGroup(tab.id, node);
         }
-    }, [onNewGroup, tab.id]);
+    }, [onNewGroup, tab.id, node]);
 
     let content = (
         <div 
