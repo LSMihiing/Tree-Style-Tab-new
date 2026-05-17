@@ -494,6 +494,13 @@ export const DraggableTabItem = memo(({
         onClosedButtonClick(node);
     }, [onClosedButtonClick, node]);
 
+    // Prevent browser default Shift+Click text selection which blocks drag-and-drop
+    const handleMouseDown = useCallback((e) => {
+        if (e.shiftKey && canDragItem) {
+            e.preventDefault();
+        }
+    }, [canDragItem]);
+
     const collapsedChildrenCount = isCollapsed && hasChildren ? childrenCount : 0;
 
     const isUngrouped = tab.groupId === undefined || tab.groupId === -1;
@@ -526,6 +533,7 @@ export const DraggableTabItem = memo(({
             onClick={handleContainerClick}
             onAuxClick={handleAuxClick}
             onDoubleClick={handleDoubleClick}
+            onMouseDown={handleMouseDown}
         >
             <div className="icon-container">
                 <TabItemIcon tab={tab} />
