@@ -102,6 +102,12 @@
   "unnamedGroup": {
     "message": "無題のグループ"
   },
+  "ungroup": {
+    "message": "グループ解除"
+  },
+  "closeGroupTabs": {
+    "message": "グループの全タブを閉じる"
+  },
   "onb_pageTitle": {
     "message": "Tree Style Tab へようこそ"
   },

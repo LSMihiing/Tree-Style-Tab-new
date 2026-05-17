@@ -47,6 +47,7 @@ const GroupContainerItem = memo(({
     onGroupUpdate,
     onGroupEditingChange,
     onUngroup,
+    onCloseGroupTabs,
     children,
 }) => {
     const [editing, setEditing] = useState(false);
@@ -174,21 +175,33 @@ const GroupContainerItem = memo(({
     }), [activeColor]);
 
     const contextMenuItems = useMemo(() => {
-        if (!onUngroup) return null;
-        return [
-            {
+        if (!onUngroup && !onCloseGroupTabs) return null;
+        const items = [];
+        if (onUngroup) {
+            items.push({
                 key: 'ungroup',
                 label: t('ungroup') || '取消组合',
-            }
-        ];
-    }, [onUngroup]);
+            });
+        }
+        if (onCloseGroupTabs) {
+            items.push({ type: 'divider' });
+            items.push({
+                key: 'closeGroupTabs',
+                label: t('closeGroupTabs') || '关闭该组所有标签页',
+                danger: true,
+            });
+        }
+        return items.length > 0 ? items : null;
+    }, [onUngroup, onCloseGroupTabs]);
 
     const handleContextMenuClick = useCallback(({ key, domEvent }) => {
         domEvent.stopPropagation();
         if (key === 'ungroup') {
             onUngroup(groupInfo.id);
+        } else if (key === 'closeGroupTabs') {
+            onCloseGroupTabs(groupInfo.id);
         }
-    }, [onUngroup, groupInfo.id]);
+    }, [onUngroup, onCloseGroupTabs, groupInfo.id]);
 
     let content = (
             <div

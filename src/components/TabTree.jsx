@@ -86,6 +86,7 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
         onTabDragOut,
         onNewGroup,
         onUngroup,
+        onCloseGroupTabs,
         handleSearchChange,
         onTabItemSelected,
     } = useTabActions({
@@ -202,6 +203,7 @@ export default function TabTree({ chrome, initializer, panelMode = 'popup' }) {
                     onTabDragOut={onTabDragOut}
                     onNewGroup={onNewGroup}
                     onUngroup={onUngroup}
+                    onCloseGroupTabs={onCloseGroupTabs}
                 />
 
                 {showBookmarks && (

@@ -25,6 +25,7 @@ const TreeNodeRenderer = memo(({
     onTabDragOut,
     onNewGroup,
     onUngroup,
+    onCloseGroupTabs,
     onUpdateNote,
     tabNotes,
 }) => {
@@ -58,11 +59,12 @@ const TreeNodeRenderer = memo(({
                 onTabDragOut={onTabDragOut}
                 onNewGroup={onNewGroup}
                 onUngroup={onUngroup}
+                onCloseGroupTabs={onCloseGroupTabs}
                 onUpdateNote={onUpdateNote}
                 tabNotes={tabNotes}
             />
         ));
-    }, [keyword, selectedTabId, onContainerClick, onClosedButtonClick, onTabDrop, onTabItemSelected, collapsedTabs, onToggleCollapse, onGroupUpdate, onGroupEditingChange, panelMode, onCloseTab, onMarkTab, tabMarks, onTabDragOut, onNewGroup, onUngroup, onUpdateNote, tabNotes]);
+    }, [keyword, selectedTabId, onContainerClick, onClosedButtonClick, onTabDrop, onTabItemSelected, collapsedTabs, onToggleCollapse, onGroupUpdate, onGroupEditingChange, panelMode, onCloseTab, onMarkTab, tabMarks, onTabDragOut, onNewGroup, onUngroup, onCloseGroupTabs, onUpdateNote, tabNotes]);
 
     // Group container node
     if (node.isGroupNode()) {
@@ -75,6 +77,7 @@ const TreeNodeRenderer = memo(({
                 onGroupUpdate={onGroupUpdate}
                 onGroupEditingChange={onGroupEditingChange}
                 onUngroup={onUngroup}
+                onCloseGroupTabs={onCloseGroupTabs}
             >
                 {!isCollapsed && renderChildren(node)}
             </GroupContainerItem>
@@ -151,6 +154,7 @@ function TabTreeView({
     onTabDragOut,
     onNewGroup,
     onUngroup,
+    onCloseGroupTabs,
     onUpdateNote,
     tabNotes,
 }) {
@@ -181,6 +185,7 @@ function TabTreeView({
                     onTabDragOut={onTabDragOut}
                     onNewGroup={onNewGroup}
                     onUngroup={onUngroup}
+                    onCloseGroupTabs={onCloseGroupTabs}
                     onUpdateNote={onUpdateNote}
                     tabNotes={tabNotes}
                 />

@@ -102,6 +102,12 @@
   "unnamedGroup": {
     "message": "未命名群組"
   },
+  "ungroup": {
+    "message": "取消群組"
+  },
+  "closeGroupTabs": {
+    "message": "關閉該群組所有標籤頁"
+  },
   "onb_pageTitle": {
     "message": "歡迎使用 Tree Style Tab"
   },

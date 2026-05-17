@@ -102,6 +102,12 @@
   "unnamedGroup": {
     "message": "이름 없는 그룹"
   },
+  "ungroup": {
+    "message": "그룹 해제"
+  },
+  "closeGroupTabs": {
+    "message": "그룹의 모든 탭 닫기"
+  },
   "onb_pageTitle": {
     "message": "Tree Style Tab에 오신 것을 환영합니다"
   },

@@ -102,6 +102,12 @@
   "unnamedGroup": {
     "message": "Безымянная группа"
   },
+  "ungroup": {
+    "message": "Разгруппировать"
+  },
+  "closeGroupTabs": {
+    "message": "Закрыть все вкладки группы"
+  },
   "onb_pageTitle": {
     "message": "Добро пожаловать в Tree Style Tab"
   },

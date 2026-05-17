@@ -255,6 +255,21 @@ const useTabActions = ({
         }
     }, [chrome.tabs, refreshRootNode, keyword]);
 
+    const onCloseGroupTabs = useCallback(async (groupId) => {
+        try {
+            if (groupId !== undefined && groupId !== -1) {
+                const tabs = await chrome.tabs.query({ groupId });
+                const tabIds = tabs.map(t => t.id);
+                if (tabIds.length > 0) {
+                    await chrome.tabs.remove(tabIds);
+                    refreshRootNode(keyword);
+                }
+            }
+        } catch (error) {
+            console.error('Failed to close group tabs:', error);
+        }
+    }, [chrome.tabs, refreshRootNode, keyword]);
+
     const handleSearchChange = useCallback((e) => {
         const normalizedKeyword = e.target.value.replace(/\\/g, '\\\\');
         setKeyword(normalizedKeyword);
@@ -286,6 +301,7 @@ const useTabActions = ({
         onTabDragOut,
         onNewGroup,
         onUngroup,
+        onCloseGroupTabs,
         handleSearchChange,
         onTabItemSelected,
     };

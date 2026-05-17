@@ -102,6 +102,12 @@
   "unnamedGroup": {
     "message": "未命名组"
   },
+  "ungroup": {
+    "message": "取消组合"
+  },
+  "closeGroupTabs": {
+    "message": "关闭该组所有标签页"
+  },
   "onb_pageTitle": {
     "message": "欢迎使用树形标签页"
   },
