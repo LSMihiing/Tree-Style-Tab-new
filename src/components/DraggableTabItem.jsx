@@ -329,14 +329,14 @@ export const DraggableTabItem = memo(({
     // Drag source configuration - entire row is draggable
     const [{ isDragging }, drag, preview] = useDrag(() => ({
         type: DragItemTypes.TAB,
-        item: () => ({ tabId: tab.id, node, title: titleRef.current, childrenCount, shiftPressed: globalShiftPressed }),
+        item: () => ({ tabId: tab.id, node, title: titleRef.current, childrenCount }),
         collect: (monitor) => ({
             isDragging: monitor.isDragging(),
         }),
         canDrag: () => canDragItem,
         end: (item, monitor) => {
             if (!monitor.didDrop()) {
-                onTabDragOut?.(item.tabId, item.shiftPressed);
+                onTabDragOut?.(item.tabId, globalShiftPressed);
             }
         },
     }), [tab.id, node, canDragItem, childrenCount, onTabDragOut]);
@@ -351,8 +351,8 @@ export const DraggableTabItem = memo(({
         accept: DragItemTypes.TAB,
         drop: (item, monitor) => {
             if (!monitor.didDrop() && item.tabId !== tab.id) {
-                // Pass target tab object, IDs, drop position, and shift state (captured at drag start)
-                onTabDrop?.(item.tabId, tab.id, tab, dropPositionRef.current, item.shiftPressed);
+                // Pass target tab object, IDs, drop position, and shift state
+                onTabDrop?.(item.tabId, tab.id, tab, dropPositionRef.current, globalShiftPressed);
             }
         },
         hover: (item, monitor) => {
@@ -494,13 +494,6 @@ export const DraggableTabItem = memo(({
         onClosedButtonClick(node);
     }, [onClosedButtonClick, node]);
 
-    // Prevent browser default Shift+Click text selection which blocks drag-and-drop
-    const handleMouseDown = useCallback((e) => {
-        if (e.shiftKey && canDragItem) {
-            e.preventDefault();
-        }
-    }, [canDragItem]);
-
     const collapsedChildrenCount = isCollapsed && hasChildren ? childrenCount : 0;
 
     const isUngrouped = tab.groupId === undefined || tab.groupId === -1;
@@ -533,7 +526,6 @@ export const DraggableTabItem = memo(({
             onClick={handleContainerClick}
             onAuxClick={handleAuxClick}
             onDoubleClick={handleDoubleClick}
-            onMouseDown={handleMouseDown}
         >
             <div className="icon-container">
                 <TabItemIcon tab={tab} />
